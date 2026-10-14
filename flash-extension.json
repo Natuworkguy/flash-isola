@@ -1,0 +1,10 @@
+{
+  "name": "isola",
+  "description": "Flash's work in Isola's island: its plan as a live checklist, and a banner when it needs you or is done",
+  "version": "0.1.0",
+  "events": {
+    "run": ["python", "./events.py"],
+    "on": ["turn-start", "plan", "ask", "turn-end"],
+    "timeout": 10
+  }
+}
