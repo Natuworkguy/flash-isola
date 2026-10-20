@@ -7,7 +7,8 @@ it as a Live Activity whose card holds the latest lines:
 
 - start: the activity appears, listening.
 - state: what Flash is doing, beside its name: listening, thinking,
-  speaking.
+  speaking. While it listens, live bars stand in for its icon, lively
+  while you talk, and they take the place of Isola's own microphone dot.
 - words: what you are saying, as you say it, as your last line.
 - heard: what you said, in full.
 - reply: what Flash says back.
@@ -42,6 +43,9 @@ STATES = {
     "asking": "Asking you",
     "setup": "Getting ready",
 }
+# What Isola shows for the microphone: live bars while Flash listens, and
+# its own microphone dot kept away for the whole conversation.
+MIC = {"listening": "listening", "hearing": "talking"}
 
 
 def folder():
@@ -59,7 +63,8 @@ def load(conversation):
         return json.loads((folder() / f"{ident(conversation)}.json")
                           .read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"lines": [], "live": False, "state": "Listening"}
+        return {"lines": [], "live": False, "state": "Listening",
+                "mic": "listening"}
 
 
 def save(conversation, talk):
@@ -99,9 +104,10 @@ def update(talk, event):
     text = " ".join(str(event.get("text") or "").split())
     lines = talk["lines"]
     if kind == "start":
-        talk.update(lines=[], live=False, state="Listening")
+        talk.update(lines=[], live=False, state="Listening", mic="listening")
     elif kind == "state":
         talk["state"] = STATES.get(event.get("state"), "Listening")
+        talk["mic"] = MIC.get(event.get("state"), "on")
     elif kind in ("words", "heard") and text:
         # Your words so far replace themselves until you finish.
         if talk.get("live") and lines and lines[-1]["speaker"] == YOU:
@@ -109,6 +115,8 @@ def update(talk, event):
         else:
             lines.append(said(YOU, text))
         talk["live"] = kind == "words"
+        if kind == "words":
+            talk["mic"] = "talking"
     elif kind == "reply" and text:
         lines.append(said(FLASH, text))
         talk["live"] = False
@@ -125,7 +133,7 @@ def links(event, talk):
                      for line in talk["lines"])
     values = {
         "id": activity, "title": FLASH, "subtitle": talk["state"],
-        "symbol": "waveform", "color": COLOR,
+        "symbol": "waveform", "color": COLOR, "mic": talk.get("mic", "on"),
     }
     if kind == "start":
         values.update(elapsed=0, peek=1)

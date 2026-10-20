@@ -9,7 +9,8 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
 - When it finishes, or stops, a banner says which, and the activity ends.
 - When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
   spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
-  doing (listening, thinking, speaking) beside its name.
+  doing (listening, thinking, speaking) beside its name. While Flash listens, live bars stand in for its icon,
+  lively while you talk, in place of Isola's own microphone dot.
 
 Needs Isola with **Live Activities from links** and **banners from links** on (Settings, Island, Notifications), on
 macOS or Windows.
@@ -31,4 +32,4 @@ window stays in front.
 In voice mode Flash runs `voice.py` for each moment of the conversation (`start`, `state`, `words`, `heard`, `reply`,
 `end`). It keeps the conversation so far in a small file in the temporary folder, and sends Isola all of it each time
 as the activity's `lines`, so the card always shows the latest. It only watches: it never changes what is said.
-Showing a conversation needs an Isola with `lines` on its activities.
+Showing a conversation needs an Isola with `lines` on its activities, and the live bars one with `mic`.
