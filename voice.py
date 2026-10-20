@@ -1,0 +1,157 @@
+"""A "Hey Flash" conversation, shown live in Isola's island.
+
+Flash runs this once for each moment of a conversation in voice mode
+(see "voice" in flash-extension.json), with the moment as JSON on stdin.
+It keeps the conversation so far in a small file of its own, and shows
+it as a Live Activity whose card holds the latest lines:
+
+- start: the activity appears, listening.
+- state: what Flash is doing, beside its name: listening, thinking,
+  speaking.
+- words: what you are saying, as you say it, as your last line.
+- heard: what you said, in full.
+- reply: what Flash says back.
+- end: the activity goes.
+
+It only ever shows the conversation: it prints nothing, so it never
+changes what is said. Isola runs on macOS and Windows. Anywhere else
+this does nothing.
+"""
+
+import json
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from events import COLOR, link, open_link, short
+
+YOU = "You"
+FLASH = "Flash"
+MAX_LINES = 6
+MAX_LINE = 200
+# Conversations left behind by a Flash that stopped mid-way.
+STALE_SECONDS = 24 * 3600
+STATES = {
+    "listening": "Listening",
+    "hearing": "Listening",
+    "thinking": "Thinking",
+    "speaking": "Speaking",
+    "paused": "Paused",
+    "asking": "Asking you",
+    "setup": "Getting ready",
+}
+
+
+def folder():
+    return Path(tempfile.gettempdir()) / "flash-isola"
+
+
+def ident(conversation):
+    # Letters, digits, dots, dashes and underscores, as Isola takes.
+    kept = "".join(c for c in str(conversation or "") if c.isalnum())
+    return f"flash-voice-{kept or 'talk'}"
+
+
+def load(conversation):
+    try:
+        return json.loads((folder() / f"{ident(conversation)}.json")
+                          .read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"lines": [], "live": False, "state": "Listening"}
+
+
+def save(conversation, talk):
+    where = folder()
+    where.mkdir(parents=True, exist_ok=True)
+    (where / f"{ident(conversation)}.json").write_text(
+        json.dumps(talk), encoding="utf-8")
+
+
+def forget(conversation):
+    try:
+        (folder() / f"{ident(conversation)}.json").unlink()
+    except OSError:
+        pass
+
+
+def sweep():
+    now = time.time()
+    try:
+        for old in folder().glob("flash-voice-*.json"):
+            if now - old.stat().st_mtime > STALE_SECONDS:
+                old.unlink()
+    except OSError:
+        pass
+
+
+def said(speaker, text):
+    # A | would start the next line: it becomes a /.
+    return {"speaker": speaker,
+            "text": short(text, MAX_LINE).replace("|", "/")}
+
+
+def update(talk, event):
+    """TALK, the conversation so far, with EVENT in it."""
+
+    kind = event.get("event")
+    text = " ".join(str(event.get("text") or "").split())
+    lines = talk["lines"]
+    if kind == "start":
+        talk.update(lines=[], live=False, state="Listening")
+    elif kind == "state":
+        talk["state"] = STATES.get(event.get("state"), "Listening")
+    elif kind in ("words", "heard") and text:
+        # Your words so far replace themselves until you finish.
+        if talk.get("live") and lines and lines[-1]["speaker"] == YOU:
+            lines[-1] = said(YOU, text)
+        else:
+            lines.append(said(YOU, text))
+        talk["live"] = kind == "words"
+    elif kind == "reply" and text:
+        lines.append(said(FLASH, text))
+        talk["live"] = False
+    talk["lines"] = lines[-MAX_LINES:]
+    return talk
+
+
+def links(event, talk):
+    kind = event.get("event")
+    activity = ident(event.get("conversation"))
+    if kind == "end":
+        return [link("activity", "/end", id=activity)]
+    shown = "|".join(f"{line['speaker']}:{line['text']}"
+                     for line in talk["lines"])
+    values = {
+        "id": activity, "title": FLASH, "subtitle": talk["state"],
+        "symbol": "waveform", "color": COLOR,
+    }
+    if kind == "start":
+        values.update(elapsed=0, peek=1)
+    if shown:
+        values["lines"] = shown
+    return [link("activity", **values)]
+
+
+def main():
+    try:
+        event = json.load(sys.stdin)
+    except ValueError:
+        return 0
+    conversation = event.get("conversation")
+    if event.get("event") == "start":
+        sweep()
+    talk = update(load(conversation), event)
+    if event.get("event") == "end":
+        forget(conversation)
+    else:
+        save(conversation, talk)
+    for url in links(event, talk):
+        open_link(url)
+    return 0
+
+
+if __name__ == "__main__":
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    sys.exit(main())

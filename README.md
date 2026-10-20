@@ -7,6 +7,9 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
 - When it sets out a plan, the plan becomes the activity's checklist, ticked off step by step, with a progress ring.
 - When it is waiting on your yes or no, a banner says so.
 - When it finishes, or stops, a banner says which, and the activity ends.
+- When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
+  spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
+  doing (listening, thinking, speaking) beside its name.
 
 Needs Isola with **Live Activities from links** and **banners from links** on (Settings, Island, Notifications), on
 macOS or Windows.
@@ -24,3 +27,8 @@ or from a folder, `github@Natuworkguy/flash-isola`. Flash shows what it adds and
 Flash runs `events.py` for each milestone of a request (`turn-start`, `plan`, `ask`, `turn-end`), with the event as
 JSON on stdin. It opens an `isola://activity` or `isola://notify` link for each, with `open -g` on macOS, so Flash's
 window stays in front.
+
+In voice mode Flash runs `voice.py` for each moment of the conversation (`start`, `state`, `words`, `heard`, `reply`,
+`end`). It keeps the conversation so far in a small file in the temporary folder, and sends Isola all of it each time
+as the activity's `lines`, so the card always shows the latest. It only watches: it never changes what is said.
+Showing a conversation needs an Isola with `lines` on its activities.
