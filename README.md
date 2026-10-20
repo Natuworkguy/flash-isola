@@ -23,6 +23,24 @@ macOS or Windows.
 
 or from a folder, `github@Natuworkguy/flash-isola`. Flash shows what it adds and asks before installing.
 
+## Settings
+
+Each part can be turned off, and the colour changed, in its settings: **Settings** beside it on Flash's Extensions
+page, or `/extension settings isola` and `/extension set isola <setting> <value>` in the terminal.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `activity` | on | A Live Activity for each request. |
+| `plan` | on | The plan as the activity's checklist. |
+| `ask_banner` | on | A banner when Flash needs your yes or no. |
+| `sound` | on | A sound with that banner. |
+| `done_banner` | on | A banner when Flash finishes, or says why it stopped. |
+| `voice` | on | "Hey Flash" conversations in the island. |
+| `live_bars` | on | Live bars for Flash's icon while it listens. |
+| `color` | `d97757` | The activities' colour: a hex, or a name such as blue or green. |
+
+An older Flash, without extension settings, gets every default.
+
 ## How it works
 
 Flash runs `events.py` for each milestone of a request (`turn-start`, `plan`, `ask`, `turn-end`), with the event as

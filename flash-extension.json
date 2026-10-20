@@ -1,7 +1,7 @@
 {
   "name": "isola",
   "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, and a “Hey Flash” conversation as it is spoken",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "events": {
     "run": ["python", "./events.py"],
     "on": ["turn-start", "plan", "ask", "turn-end"],
@@ -11,5 +11,22 @@
     "run": ["python", "./voice.py"],
     "on": ["start", "state", "words", "heard", "reply", "end"],
     "timeout": 5
-  }
+  },
+  "settings": [
+    {"id": "activity", "label": "Live Activity for each request", "type": "switch", "default": true,
+     "help": "What Flash is working on stays in the island, its time counting up."},
+    {"id": "plan", "label": "Plan as a checklist", "type": "switch", "default": true,
+     "help": "Flash's plan in the activity, ticking off as it goes."},
+    {"id": "ask_banner", "label": "Banner when Flash needs you", "type": "switch", "default": true,
+     "help": "When it waits on your yes or no."},
+    {"id": "sound", "label": "Sound with that banner", "type": "switch", "default": true},
+    {"id": "done_banner", "label": "Banner when Flash finishes", "type": "switch", "default": true,
+     "help": "Or says why it stopped."},
+    {"id": "voice", "label": "Show “Hey Flash” conversations", "type": "switch", "default": true,
+     "help": "What you say and what Flash says back, as it is spoken."},
+    {"id": "live_bars", "label": "Live bars while Flash listens", "type": "switch", "default": true,
+     "help": "In place of Flash's icon, lively while you talk."},
+    {"id": "color", "label": "Colour", "type": "text", "default": "d97757",
+     "help": "A hex like d97757, or a name: blue, green, orange, pink, purple, red."}
+  ]
 }

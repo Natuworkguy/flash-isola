@@ -10,6 +10,10 @@ into an isola:// link and opens it:
 - turn-end: a banner saying it finished, or why it stopped, and the
   activity ends.
 
+Each can be turned off in the extension's settings (Flash's Extensions
+page, or /extension settings isola), which Flash hands over in
+FLASH_SETTINGS. A Flash too old to have settings gets every default.
+
 Isola runs on macOS and Windows. Anywhere else this does nothing.
 """
 
@@ -23,6 +27,31 @@ from urllib.parse import quote
 COLOR = "d97757"
 MAX_STEPS = 12
 MAX_TEXT = 80
+
+# As in flash-extension.json, for a Flash that hands over no settings.
+DEFAULTS = {
+    "activity": True, "plan": True, "ask_banner": True, "sound": True,
+    "done_banner": True, "voice": True, "live_bars": True, "color": COLOR,
+}
+
+
+def setting(name):
+    """One of the extension's settings, as the user left it."""
+
+    try:
+        given = json.loads(os.environ.get("FLASH_SETTINGS") or "{}")
+    except ValueError:
+        given = {}
+    if not isinstance(given, dict):
+        given = {}
+    return given.get(name, DEFAULTS[name])
+
+
+def color():
+    """The colour picked, a name or a hex, "#" or not."""
+
+    picked = str(setting("color") or "").strip().lstrip("#")
+    return picked or COLOR
 
 
 def short(text, limit=MAX_TEXT):
@@ -67,17 +96,22 @@ def links(event):
     what = short(event.get("title") or event.get("request") or "Working", 60)
     ident = activity_id(event)
 
+    live = setting("activity")
+
     if kind == "turn-start":
         return [link(
             "activity", id=ident, title="Flash", subtitle=what,
-            symbol="bolt.fill", color=COLOR, elapsed=0, peek=1,
-        )]
+            symbol="bolt.fill", color=color(), elapsed=0, peek=1,
+        )] if live else []
 
     if kind == "plan":
+        if not live:
+            return []
         done, total = int(event.get("done") or 0), int(event.get("total") or 0)
         return [link(
             "activity", id=ident, title="Flash", subtitle=what,
-            symbol="checklist", color=COLOR, steps=steps_of(event),
+            symbol="checklist", color=color(),
+            steps=steps_of(event) if setting("plan") else None,
             progress=round(done / total, 3) if total else "",
             trailing=f"{done}/{total}" if total else "",
         )]
@@ -85,16 +119,19 @@ def links(event):
     if kind == "ask":
         question = str(event.get("question") or "").strip()
         head, _, rest = question.partition("\n")
-        return [
-            link("activity", id=ident, trailing="?"),
-            link(
+        said = [link("activity", id=ident, trailing="?")] if live else []
+        if setting("ask_banner"):
+            said.append(link(
                 "notify", title="Flash needs you", text=short(head or what),
                 symbol="questionmark.circle.fill", color="orange",
-                duration=8, sound="Glass",
-            ),
-        ]
+                duration=8, sound="Glass" if setting("sound") else None,
+            ))
+        return said
 
     if kind == "turn-end":
+        ended = [link("activity", "/end", id=ident)] if live else []
+        if not setting("done_banner"):
+            return ended
         if event.get("ok"):
             said = link(
                 "notify", title="Flash finished",
@@ -107,7 +144,7 @@ def links(event):
                 text=short(event.get("error") or "Stopped."),
                 symbol="xmark.octagon.fill", color="red", duration=6,
             )
-        return [said, link("activity", "/end", id=ident)]
+        return [said, *ended]
 
     return []
 

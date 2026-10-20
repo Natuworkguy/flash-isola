@@ -15,7 +15,9 @@ it as a Live Activity whose card holds the latest lines:
 - end: the activity goes.
 
 It only ever shows the conversation: it prints nothing, so it never
-changes what is said. Isola runs on macOS and Windows. Anywhere else
+changes what is said. "Show “Hey Flash” conversations" in the
+extension's settings turns it off, and "Live bars while Flash listens"
+the bars. Isola runs on macOS and Windows. Anywhere else
 this does nothing.
 """
 
@@ -26,7 +28,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from events import COLOR, link, open_link, short
+from events import color, link, open_link, setting, short
 
 YOU = "You"
 FLASH = "Flash"
@@ -133,7 +135,9 @@ def links(event, talk):
                      for line in talk["lines"])
     values = {
         "id": activity, "title": FLASH, "subtitle": talk["state"],
-        "symbol": "waveform", "color": COLOR, "mic": talk.get("mic", "on"),
+        "symbol": "waveform", "color": color(),
+        # Without the bars, Isola still keeps its own microphone dot away.
+        "mic": talk.get("mic", "on") if setting("live_bars") else "on",
     }
     if kind == "start":
         values.update(elapsed=0, peek=1)
@@ -146,6 +150,8 @@ def main():
     try:
         event = json.load(sys.stdin)
     except ValueError:
+        return 0
+    if not setting("voice"):
         return 0
     conversation = event.get("conversation")
     if event.get("event") == "start":
