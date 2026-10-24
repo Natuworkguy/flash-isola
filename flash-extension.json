@@ -1,10 +1,10 @@
 {
   "name": "isola",
-  "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, and a “Hey Flash” conversation as it is spoken",
-  "version": "0.3.0",
+  "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, and a “Hey Flash” conversation as it is spoken",
+  "version": "0.4.0",
   "events": {
     "run": ["python", "./events.py"],
-    "on": ["turn-start", "plan", "ask", "turn-end"],
+    "on": ["turn-start", "plan", "ask", "turn-end", "mention"],
     "timeout": 10
   },
   "voice": {
@@ -22,6 +22,9 @@
     {"id": "sound", "label": "Sound with that banner", "type": "switch", "default": true},
     {"id": "done_banner", "label": "Banner when Flash finishes", "type": "switch", "default": true,
      "help": "Or says why it stopped."},
+    {"id": "mention_banner", "label": "Banner when a spark @mentions you", "type": "switch", "default": true,
+     "help": "When one of your sparks writes @user: it needs you."},
+    {"id": "mention_sound", "label": "Ping with it", "type": "switch", "default": true},
     {"id": "voice", "label": "Show “Hey Flash” conversations", "type": "switch", "default": true,
      "help": "What you say and what Flash says back, as it is spoken."},
     {"id": "live_bars", "label": "Live bars while Flash listens", "type": "switch", "default": true,

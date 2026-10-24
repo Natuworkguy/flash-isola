@@ -7,6 +7,8 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
 - When it sets out a plan, the plan becomes the activity's checklist, ticked off step by step, with a progress ring.
 - When it is waiting on your yes or no, a banner says so.
 - When it finishes, or stops, a banner says which, and the activity ends.
+- When one of your sparks writes @user, in its report or in its team's chat, a banner says who and what, in the
+  spark's colour, with a ping.
 - When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
   spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
   doing (listening, thinking, speaking) beside its name. While Flash listens, live bars stand in for its icon,
@@ -35,6 +37,8 @@ page, or `/extension settings isola` and `/extension set isola <setting> <value>
 | `ask_banner` | on | A banner when Flash needs your yes or no. |
 | `sound` | on | A sound with that banner. |
 | `done_banner` | on | A banner when Flash finishes, or says why it stopped. |
+| `mention_banner` | on | A banner when a spark @mentions you. |
+| `mention_sound` | on | A ping with that banner. |
 | `voice` | on | "Hey Flash" conversations in the island. |
 | `live_bars` | on | Live bars for Flash's icon while it listens. |
 | `color` | `d97757` | The activities' colour: a hex, or a name such as blue or green. |
@@ -43,8 +47,9 @@ An older Flash, without extension settings, gets every default.
 
 ## How it works
 
-Flash runs `events.py` for each milestone of a request (`turn-start`, `plan`, `ask`, `turn-end`), with the event as
-JSON on stdin. It opens an `isola://activity` or `isola://notify` link for each, with `open -g` on macOS, so Flash's
+Flash runs `events.py` for each milestone of a request (`turn-start`, `plan`, `ask`, `turn-end`), and for a spark's
+@user (`mention`), with the event as JSON on stdin. The `mention` event needs a Flash that has @user; an older one
+does not know it and turns the extension down, so update Flash first. It opens an `isola://activity` or `isola://notify` link for each, with `open -g` on macOS, so Flash's
 window stays in front.
 
 In voice mode Flash runs `voice.py` for each moment of the conversation (`start`, `state`, `words`, `heard`, `reply`,

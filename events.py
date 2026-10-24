@@ -9,6 +9,8 @@ into an isola:// link and opens it:
 - ask: a banner, since Flash is waiting on your yes or no.
 - turn-end: a banner saying it finished, or why it stopped, and the
   activity ends.
+- mention: a banner, with a ping, when a spark writes @user: it needs
+  you, in its report or in its team's chat.
 
 Each can be turned off in the extension's settings (Flash's Extensions
 page, or /extension settings isola), which Flash hands over in
@@ -32,7 +34,11 @@ MAX_TEXT = 80
 DEFAULTS = {
     "activity": True, "plan": True, "ask_banner": True, "sound": True,
     "done_banner": True, "voice": True, "live_bars": True, "color": COLOR,
+    "mention_banner": True, "mention_sound": True,
 }
+
+# The ping a spark's @user rings with: one of each system's own sounds.
+PING = "Ping" if sys.platform == "darwin" else "notify"
 
 
 def setting(name):
@@ -127,6 +133,18 @@ def links(event):
                 duration=8, sound="Glass" if setting("sound") else None,
             ))
         return said
+
+    if kind == "mention":
+        if not setting("mention_banner"):
+            return []
+        name = short(event.get("name") or "A spark", 40)
+        tint = str(event.get("colour") or "").strip().lstrip("#")
+        return [link(
+            "notify", title=f"{name} mentioned you",
+            text=short(event.get("text") or "It needs you."),
+            symbol="at.circle.fill", color=tint or color(), duration=8,
+            sound=PING if setting("mention_sound") else None,
+        )]
 
     if kind == "turn-end":
         ended = [link("activity", "/end", id=ident)] if live else []
