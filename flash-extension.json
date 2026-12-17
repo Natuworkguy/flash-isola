@@ -2,6 +2,7 @@
   "name": "isola",
   "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, and a “Hey Flash” conversation as it is spoken",
   "version": "0.4.0",
+  "icon": "icon.svg",
   "events": {
     "run": ["python", "./events.py"],
     "on": ["turn-start", "plan", "ask", "turn-end", "mention"],
