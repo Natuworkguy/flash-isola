@@ -3,10 +3,11 @@
 A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash is working on in
 [Isola](https://github.com/Natuworkguy/Isola)'s island.
 
-- When Flash starts on something, a Live Activity appears beside the notch, counting up.
-- When it sets out a plan, the plan becomes the activity's checklist, ticked off step by step, with a progress ring.
+- When it finishes, or stops, a banner says which.
 - When it is waiting on your yes or no, a banner says so.
-- When it finishes, or stops, a banner says which, and the activity ends.
+- If you turn on **Show Flash working in the island**, a Live Activity appears beside the notch while Flash works
+  on a request outside voice mode, counting up, and its plan becomes the activity's checklist, ticked off step by
+  step, with a progress ring. It is off unless you turn it on.
 - When one of your sparks writes @user, in its report or in its team's chat, a banner says who and what, in the
   spark's colour, with a ping.
 - When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
@@ -32,8 +33,8 @@ page, or `/extension settings isola` and `/extension set isola <setting> <value>
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `activity` | on | A Live Activity for each request. |
-| `plan` | on | The plan as the activity's checklist. |
+| `activity` | off | Show Flash working in the island: a Live Activity while it works on a request outside voice mode. The banner when it finishes or stops shows either way. |
+| `plan` | on | The plan as that activity's checklist. |
 | `ask_banner` | on | A banner when Flash needs your yes or no. |
 | `sound` | on | A sound with that banner. |
 | `done_banner` | on | A banner when Flash finishes, or says why it stopped. |
@@ -49,10 +50,15 @@ An older Flash, without extension settings, gets every default.
 
 Flash runs `events.py` for each milestone of a request (`turn-start`, `plan`, `ask`, `turn-end`), and for a spark's
 @user (`mention`), with the event as JSON on stdin. The `mention` event needs a Flash that has @user; an older one
-does not know it and turns the extension down, so update Flash first. It opens an `isola://activity` or `isola://notify` link for each, with `open -g` on macOS, so Flash's
-window stays in front.
+does not know it and turns the extension down, so update Flash first. It opens an `isola://activity` or
+`isola://notify` link for each, with `open -g` on macOS, so Flash's window stays in front.
 
 In voice mode Flash runs `voice.py` for each moment of the conversation (`start`, `state`, `words`, `heard`, `reply`,
 `end`). It keeps the conversation so far in a small file in the temporary folder, and sends Isola all of it each time
 as the activity's `lines`, so the card always shows the latest. It only watches: it never changes what is said.
 Showing a conversation needs an Isola with `lines` on its activities, and the live bars one with `mic`.
+
+Every activity link carries `ttl` and Flash's `pid`, so Isola ends an activity that stops being updated, and ends
+it at once if Flash quits. Flash tells a voice conversation that is still going its state again every 30 seconds,
+and each link carries the conversation's time so far as `elapsed`, so its clock never starts over. A request's
+activity lasts up to two hours between milestones. An Isola without `ttl` ignores both.

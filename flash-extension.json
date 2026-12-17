@@ -1,7 +1,7 @@
 {
   "name": "isola",
   "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, and a “Hey Flash” conversation as it is spoken",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "icon": "icon.svg",
   "events": {
     "run": ["python", "./events.py"],
@@ -14,10 +14,10 @@
     "timeout": 5
   },
   "settings": [
-    {"id": "activity", "label": "Live Activity for each request", "type": "switch", "default": true,
-     "help": "What Flash is working on stays in the island, its time counting up."},
+    {"id": "activity", "label": "Show Flash working in the island", "type": "switch", "default": false,
+     "help": "A Live Activity while Flash works on a request outside voice mode, its time counting up. Off, the banner when Flash finishes or stops still shows."},
     {"id": "plan", "label": "Plan as a checklist", "type": "switch", "default": true,
-     "help": "Flash's plan in the activity, ticking off as it goes."},
+     "help": "Flash's plan in that activity, ticking off as it goes."},
     {"id": "ask_banner", "label": "Banner when Flash needs you", "type": "switch", "default": true,
      "help": "When it waits on your yes or no."},
     {"id": "sound", "label": "Sound with that banner", "type": "switch", "default": true},

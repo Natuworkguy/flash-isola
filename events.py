@@ -4,11 +4,13 @@ Flash runs this once for each milestone of a request, with the event as
 JSON on stdin (see "events" in flash-extension.json). It turns each one
 into an isola:// link and opens it:
 
-- turn-start: a Live Activity for the request, its time counting up.
+- turn-start: a Live Activity for the request, its time counting up,
+  when "Show Flash working in the island" is on (it is off unless
+  turned on).
 - plan: the plan as the activity's checklist, ticking off as it goes.
 - ask: a banner, since Flash is waiting on your yes or no.
-- turn-end: a banner saying it finished, or why it stopped, and the
-  activity ends.
+- turn-end: a banner saying it finished, or why it stopped, whether
+  the activity is on or not, and the activity ends.
 - mention: a banner, with a ping, when a spark writes @user: it needs
   you, in its report or in its team's chat.
 
@@ -29,10 +31,12 @@ from urllib.parse import quote
 COLOR = "d97757"
 MAX_STEPS = 12
 MAX_TEXT = 80
+# The longest Isola keeps an activity with no word from its app.
+TURN_LIFE = 7200
 
 # As in flash-extension.json, for a Flash that hands over no settings.
 DEFAULTS = {
-    "activity": True, "plan": True, "ask_banner": True, "sound": True,
+    "activity": False, "plan": True, "ask_banner": True, "sound": True,
     "done_banner": True, "voice": True, "live_bars": True, "color": COLOR,
     "mention_banner": True, "mention_sound": True,
 }
@@ -63,6 +67,22 @@ def color():
 def short(text, limit=MAX_TEXT):
     text = " ".join(str(text or "").split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def kept(life):
+    """What keeps an activity in Isola: LIFE, the seconds it lasts with
+    no word from here, and Flash's own process, so it ends with Flash
+    even when Flash stops mid-way."""
+
+    values = {"ttl": life}
+    pid = str(os.environ.get("FLASH_PID") or "")
+    if not pid.isdigit() and os.name != "nt":
+        # An older Flash: it starts this program itself. (On Windows its
+        # Python may be a launcher in between, gone as soon as this is.)
+        pid = str(os.getppid())
+    if pid.isdigit():
+        values["pid"] = pid
+    return values
 
 
 def link(kind, path="", **values):
@@ -103,11 +123,15 @@ def links(event):
     ident = activity_id(event)
 
     live = setting("activity")
+    # Flash says nothing between a turn's milestones, however long it
+    # works: the activity lasts as long as Isola allows, and ends with
+    # Flash if Flash stops.
+    keep = kept(TURN_LIFE)
 
     if kind == "turn-start":
         return [link(
             "activity", id=ident, title="Flash", subtitle=what,
-            symbol="bolt.fill", color=color(), elapsed=0, peek=1,
+            symbol="bolt.fill", color=color(), elapsed=0, peek=1, **keep,
         )] if live else []
 
     if kind == "plan":
@@ -119,13 +143,13 @@ def links(event):
             symbol="checklist", color=color(),
             steps=steps_of(event) if setting("plan") else None,
             progress=round(done / total, 3) if total else "",
-            trailing=f"{done}/{total}" if total else "",
+            trailing=f"{done}/{total}" if total else "", **keep,
         )]
 
     if kind == "ask":
         question = str(event.get("question") or "").strip()
         head, _, rest = question.partition("\n")
-        said = [link("activity", id=ident, trailing="?")] if live else []
+        said = [link("activity", id=ident, trailing="?", **keep)] if live else []
         if setting("ask_banner"):
             said.append(link(
                 "notify", title="Flash needs you", text=short(head or what),
@@ -147,7 +171,9 @@ def links(event):
         )]
 
     if kind == "turn-end":
-        ended = [link("activity", "/end", id=ident)] if live else []
+        # Ended even with the activity off, in case it was turned off
+        # while this request was going.
+        ended = [link("activity", "/end", id=ident)]
         if not setting("done_banner"):
             return ended
         if event.get("ok"):

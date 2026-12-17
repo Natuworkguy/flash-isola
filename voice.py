@@ -28,7 +28,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from events import color, link, open_link, setting, short
+from events import color, kept, link, open_link, setting, short
 
 YOU = "You"
 FLASH = "Flash"
@@ -36,6 +36,9 @@ MAX_LINES = 6
 MAX_LINE = 200
 # Conversations left behind by a Flash that stopped mid-way.
 STALE_SECONDS = 24 * 3600
+# How long Isola keeps the conversation with no word from here. Flash
+# tells a conversation still going its state again every 30 seconds.
+LIFE = 90
 STATES = {
     "listening": "Listening",
     "hearing": "Listening",
@@ -106,7 +109,8 @@ def update(talk, event):
     text = " ".join(str(event.get("text") or "").split())
     lines = talk["lines"]
     if kind == "start":
-        talk.update(lines=[], live=False, state="Listening", mic="listening")
+        talk.update(lines=[], live=False, state="Listening", mic="listening",
+                    since=time.time())
     elif kind == "state":
         talk["state"] = STATES.get(event.get("state"), "Listening")
         talk["mic"] = MIC.get(event.get("state"), "on")
@@ -123,6 +127,8 @@ def update(talk, event):
         lines.append(said(FLASH, text))
         talk["live"] = False
     talk["lines"] = lines[-MAX_LINES:]
+    # A conversation first heard of after its start counts from then.
+    talk.setdefault("since", time.time())
     return talk
 
 
@@ -138,9 +144,13 @@ def links(event, talk):
         "symbol": "waveform", "color": color(),
         # Without the bars, Isola still keeps its own microphone dot away.
         "mic": talk.get("mic", "on") if setting("live_bars") else "on",
+        # Its time from the start each time, so one Isola let go of comes
+        # back counting from where it was.
+        "elapsed": round(max(time.time() - talk.get("since", time.time()), 0)),
+        **kept(LIFE),
     }
     if kind == "start":
-        values.update(elapsed=0, peek=1)
+        values.update(peek=1)
     if shown:
         values["lines"] = shown
     return [link("activity", **values)]
