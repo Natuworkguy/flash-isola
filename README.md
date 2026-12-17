@@ -10,6 +10,9 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
   step, with a progress ring. It is off unless you turn it on.
 - When one of your sparks writes @user, in its report or in its team's chat, a banner says who and what, in the
   spark's colour, with a ping.
+- When Flash plays music itself, on the computer with no window, on Flash Bot or on speakers, it shows in the island
+  like any other player, with seek, play and pause, previous and next, and where it plays. This needs Isola paired
+  with Flash: on Flash's **Devices** page, make a code under Isola, and type it in Isola's Settings, Island, Flash.
 - When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
   spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
   doing (listening, thinking, speaking) beside its name. While Flash listens, live bars stand in for its icon,

@@ -1,8 +1,19 @@
 {
   "name": "isola",
-  "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, and a “Hey Flash” conversation as it is spoken",
-  "version": "0.5.0",
+  "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, a “Hey Flash” conversation as it is spoken, and the music Flash plays, with its controls",
+  "version": "0.6.0",
   "icon": "icon.svg",
+  "device": {
+    "label": "Isola",
+    "icon": "monitor",
+    "matches": ["Isola"],
+    "connect": [
+      "In Isola's Settings, open Island and find Flash.",
+      "Leave the address as it is when Flash runs on the same computer. Otherwise type Flash's address there, like http://192.168.1.20:7433.",
+      "Type the code shown here and press Pair with Flash. What Flash plays then shows in the island, with its controls."
+    ],
+    "app": "https://github.com/Natuworkguy/Isola"
+  },
   "events": {
     "run": ["python", "./events.py"],
     "on": ["turn-start", "plan", "ask", "turn-end", "mention"],
