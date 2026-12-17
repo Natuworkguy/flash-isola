@@ -12,7 +12,7 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
   spark's colour, with a ping.
 - When Flash plays music itself, on the computer with no window, on Flash Bot or on speakers, it shows in the island
   like any other player, with seek, play and pause, previous and next, and where it plays. This needs Isola paired
-  with Flash: on Flash's **Devices** page, make a code under Isola, and type it in Isola's Settings, Island, Flash.
+  with Flash, which Flash does by itself: it opens Isola's `isola://pair` link with a code in it, so there's nothing to type.
 - When you talk to Flash in voice mode, from "Hey Flash" or the voice button, the conversation shows as it is
   spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
   doing (listening, thinking, speaking) beside its name. While Flash listens, live bars stand in for its icon,
