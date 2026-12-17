@@ -17,6 +17,8 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
   spoken: your words as you say them, then Flash's answer, the latest three lines on the card, and what Flash is
   doing (listening, thinking, speaking) beside its name. While Flash listens, live bars stand in for its icon,
   lively while you talk, in place of Isola's own microphone dot.
+- What Flash says shows without its voice's cues: a tone or a sound in brackets, like [warm] or [laugh], is for its
+  voice alone, so it never shows on a banner or a card.
 
 Needs Isola with **Live Activities from links** and **banners from links** on (Settings, Island, Notifications), on
 macOS or Windows.

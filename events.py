@@ -23,6 +23,7 @@ Isola runs on macOS and Windows. Anywhere else this does nothing.
 
 import json
 import os
+import re
 import subprocess  # nosec B404
 import sys
 from urllib.parse import quote
@@ -64,8 +65,27 @@ def color():
     return picked or COLOR
 
 
+# A voice's cues ("[warm]", "[ laugh ]"), a device's ("[bot:love]") and
+# stage directions ("*laughs*"): for the voice, never words to show. A
+# markdown link's "[words](address)" is left alone.
+TAGS = re.compile(
+    r"\[\s*[A-Za-z][A-Za-z _:-]{0,40}\](?!\()"
+    r"|\*(?:laughs?|chuckles?|sighs?|smiles?|grins?)\*"
+    r"|\((?:laughs?|chuckles?|sighs?|smiles?)\)", re.IGNORECASE)
+# "Okay [laugh], sure": no space left before the comma.
+HANGING = re.compile(r"\s+([,.!?;:])")
+
+
+def untagged(text):
+    """TEXT without its cues."""
+
+    text = str(text or "")
+    out = TAGS.sub(" ", text)
+    return text if out == text else HANGING.sub(r"\1", out)
+
+
 def short(text, limit=MAX_TEXT):
-    text = " ".join(str(text or "").split())
+    text = " ".join(untagged(text).split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
@@ -149,7 +169,8 @@ def links(event):
     if kind == "ask":
         question = str(event.get("question") or "").strip()
         head, _, rest = question.partition("\n")
-        said = [link("activity", id=ident, trailing="?", **keep)] if live else []
+        said = ([link("activity", id=ident, trailing="?", **keep)]
+                if live else [])
         if setting("ask_banner"):
             said.append(link(
                 "notify", title="Flash needs you", text=short(head or what),
@@ -179,7 +200,7 @@ def links(event):
         if event.get("ok"):
             said = link(
                 "notify", title="Flash finished",
-                text=short(event.get("summary") or what),
+                text=short(event.get("summary")) or what,
                 symbol="checkmark.circle.fill", color="green", duration=6,
             )
         else:

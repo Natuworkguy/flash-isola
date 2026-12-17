@@ -1,7 +1,7 @@
 {
   "name": "isola",
   "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, a “Hey Flash” conversation as it is spoken, and the music Flash plays, with its controls",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "icon": "icon.svg",
   "device": {
     "label": "Isola",
