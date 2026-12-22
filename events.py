@@ -14,6 +14,11 @@ into an isola:// link and opens it:
 - mention: a banner, with a ping, when a spark writes @user: it needs
   you, in its report or in its team's chat.
 
+A quiet turn (its events say "quiet": true) is one you watch happen
+where it is, like Flash's move in a game on a board in the chat: it has
+no activity and no banner saying it finished. One that waits on you, or
+fails, still says so.
+
 Each can be turned off in the extension's settings (Flash's Extensions
 page, or /extension settings isola), which Flash hands over in
 FLASH_SETTINGS. A Flash too old to have settings gets every default.
@@ -142,7 +147,9 @@ def links(event):
     what = short(event.get("title") or event.get("request") or "Working", 60)
     ident = activity_id(event)
 
-    live = setting("activity")
+    # Watched where it happens: nothing to show it going or done.
+    quiet = bool(event.get("quiet"))
+    live = setting("activity") and not quiet
     # Flash says nothing between a turn's milestones, however long it
     # works: the activity lasts as long as Isola allows, and ends with
     # Flash if Flash stops.
@@ -195,7 +202,7 @@ def links(event):
         # Ended even with the activity off, in case it was turned off
         # while this request was going.
         ended = [link("activity", "/end", id=ident)]
-        if not setting("done_banner"):
+        if not setting("done_banner") or (quiet and event.get("ok")):
             return ended
         if event.get("ok"):
             said = link(

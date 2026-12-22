@@ -1,7 +1,7 @@
 {
   "name": "isola",
   "description": "Flash's work in Isola's island: its plan as a live checklist, a banner when it needs you or is done, a ping when a spark @mentions you, a “Hey Flash” conversation as it is spoken, and the music Flash plays, with its controls",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "icon": "icon.svg",
   "device": {
     "label": "Isola",
@@ -30,7 +30,7 @@
      "help": "When it waits on your yes or no."},
     {"id": "sound", "label": "Sound with that banner", "type": "switch", "default": true},
     {"id": "done_banner", "label": "Banner when Flash finishes", "type": "switch", "default": true,
-     "help": "Or says why it stopped."},
+     "help": "Or says why it stopped. Not for a move in a game on a board, which you watch as it happens."},
     {"id": "mention_banner", "label": "Banner when a spark @mentions you", "type": "switch", "default": true,
      "help": "When one of your sparks writes @user: it needs you."},
     {"id": "mention_sound", "label": "Ping with it", "type": "switch", "default": true},

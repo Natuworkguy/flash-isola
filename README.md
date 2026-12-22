@@ -4,6 +4,8 @@ A [Flash](https://github.com/Natuworkguy/Flash) extension that shows what Flash 
 [Isola](https://github.com/Natuworkguy/Isola)'s island.
 
 - When it finishes, or stops, a banner says which.
+- A move in a game on a board in the chat, which you watch as it happens, gets no banner when Flash answers it
+  (and no Live Activity); one that fails or waits on you still says so.
 - When it is waiting on your yes or no, a banner says so.
 - If you turn on **Show Flash working in the island**, a Live Activity appears beside the notch while Flash works
   on a request outside voice mode, counting up, and its plan becomes the activity's checklist, ticked off step by
