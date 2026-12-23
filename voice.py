@@ -11,7 +11,7 @@ it as a Live Activity whose card holds the latest lines:
   while you talk, and they take the place of Isola's own microphone dot.
 - words: what you are saying, as you say it, as your last line.
 - heard: what you said, in full.
-- reply: what Flash says back.
+- reply: what Flash says back, as far as it has got.
 - end: the activity goes.
 
 It only ever shows the conversation: it prints nothing, so it never
@@ -121,11 +121,17 @@ def update(talk, event):
         else:
             lines.append(said(YOU, text))
         talk["live"] = kind == "words"
+        talk["saying"] = False
         if kind == "words":
             talk["mic"] = "talking"
     elif kind == "reply" and text:
-        lines.append(said(FLASH, text))
+        # Flash's words so far replace themselves too, until it is through.
+        if talk.get("saying") and lines and lines[-1]["speaker"] == FLASH:
+            lines[-1] = said(FLASH, text)
+        else:
+            lines.append(said(FLASH, text))
         talk["live"] = False
+        talk["saying"] = event.get("final") is False
     talk["lines"] = lines[-MAX_LINES:]
     # A conversation first heard of after its start counts from then.
     talk.setdefault("since", time.time())
